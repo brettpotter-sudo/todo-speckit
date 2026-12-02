@@ -1,6 +1,6 @@
 # API Reference
 
-**Status:** current on this branch — Feature 1 auth, Feature 2 list CRUD, and Feature 3 todos.
+**Status:** current on this branch — auth, lists, todos, and profile.
 
 Base path: `/todo` (see `backend/server.js`).
 
@@ -22,6 +22,8 @@ Authenticated routes require `Authorization: Bearer <token>`.
 | `POST` | `/todo/lists/:listId/todos` | Yes | Add a todo to an owned list |
 | `PUT` | `/todo/todos/:id` | Yes | Update an owned todo's title and/or completed flag |
 | `DELETE` | `/todo/todos/:id` | Yes | Delete an owned todo |
+| `GET` | `/todo/users/:id` | Yes | Fetch the signed-in user's own profile |
+| `PUT` | `/todo/users/:id` | Yes | Update the signed-in user's own profile |
 
 ## Auth payload
 
@@ -93,6 +95,27 @@ Todo JSON:
 
 Titles are trimmed. An empty title returns **400** `{ "message": "Todo title is required." }`. A title longer than 255 characters returns **400** `{ "message": "Todo title must be 255 characters or fewer." }`. A non-numeric todo id returns **400** `{ "message": "Invalid todo id." }`. An unowned parent list returns **404** `{ "message": "List with id=<id> not found." }`. An unowned todo returns **404** `{ "message": "Todo with id=<id> not found." }`.
 
+## Profile
+
+`GET /todo/users/:id` and `PUT /todo/users/:id` succeed only when `:id` is the caller. Any other id returns **404** `{ "message": "User with id=<id> not found." }`. A non-numeric id returns **400** `{ "message": "Invalid user id." }`.
+
+`PUT` accepts first name, last name, email, and username. `password` is optional; a blank password leaves the current hash unchanged. A non-blank password shorter than 8 characters returns **400** `{ "message": "Password must be at least 8 characters." }` before the other field checks. A missing first name returns **400** `{ "message": "First name is required." }`. Duplicate username and email use the same messages as registration. `role` in the body is ignored.
+
+The profile response is **200** and never includes `password`:
+
+```json
+{
+  "id": 42,
+  "fName": "Jane",
+  "lName": "Doe",
+  "email": "jane@example.com",
+  "username": "jdoe",
+  "role": "worker",
+  "createdAt": "2026-07-02T12:00:00.000Z",
+  "updatedAt": "2026-07-02T12:05:00.000Z"
+}
+```
+
 ## Errors
 
 `{ "message": "Human-readable explanation." }`
@@ -101,7 +124,7 @@ Titles are trimmed. An empty title returns **400** `{ "message": "Todo title is 
 |--------|------|
 | `400` | Missing or invalid registration/login fields, duplicate username or email, blank or overlong list name or todo title, non-numeric list or todo id |
 | `401` | Invalid credentials, or missing, unknown, expired, or revoked token |
-| `404` | List or todo is not owned by the caller |
+| `404` | List, todo, or profile id is not owned by the caller |
 
 ## Provenance
 
@@ -111,3 +134,4 @@ Titles are trimmed. An empty title returns **400** `{ "message": "Todo title is 
 | `GET /todo/lists` scoped read | Feature 1 |
 | List create, rename, delete | Feature 2 |
 | Todo create, read, update, delete | Feature 3 |
+| Own-profile read and update | Feature 4 |

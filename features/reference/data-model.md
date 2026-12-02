@@ -1,6 +1,6 @@
 # Data Model Reference
 
-**Status:** current on this branch — users, sessions, and lists.
+**Status:** current on this branch — users, sessions, lists, and todos.
 
 ## `users`
 
@@ -11,8 +11,8 @@
 | `lName` | STRING | Required |
 | `email` | STRING | Required, unique |
 | `username` | STRING(100) | Required, unique; stored lowercase |
-| `password` | STRING(255) | Required; bcrypt hash only; omitted by the default scope |
-| `role` | STRING(20) | Required; default `worker` |
+| `password` | STRING(255) | Required; bcrypt hash only; omitted by the default scope and profile responses. Profile update changes it only when a new password is sent |
+| `role` | STRING(20) | Required; default `worker`; not changed by profile update |
 | `createdAt` / `updatedAt` | DATE | Sequelize timestamps |
 
 ## `sessions`
@@ -61,6 +61,6 @@ A todo stays on its original list and user. Reads, updates, and deletes include 
 
 | Area | Introduced |
 |------|------------|
-| `users`, `sessions` | Feature 1 |
+| `users`, `sessions` | Feature 1; profile update in Feature 4 |
 | `lists` | Feature 1 read model; Feature 2 create, rename, delete |
 | `todos` | Feature 3 |
