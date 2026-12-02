@@ -35,12 +35,27 @@
 | `userId` | INTEGER FK | Required; references `users.id`; set from the session on create and never changed |
 | `createdAt` / `updatedAt` | DATE | Sequelize timestamps |
 
-Ownership is fixed at create. Reads, renames, and deletes include `userId` from the session.
+Ownership is fixed at create. Reads, renames, and deletes include `userId` from the session. Deleting a list deletes its todos.
+
+## `todos`
+
+| Field | Type | Rules |
+|-------|------|-------|
+| `id` | INTEGER PK | Auto-increment |
+| `listId` | INTEGER FK | Required; references `lists.id`; cascade when the list is deleted |
+| `title` | STRING(255) | Required; trimmed; max 255 characters |
+| `completed` | BOOLEAN | Required; default `false` |
+| `userId` | INTEGER FK | Required; references `users.id`; set from the session on create |
+| `createdAt` / `updatedAt` | DATE | Sequelize timestamps |
+
+A todo stays on its original list and user. Reads, updates, and deletes include `userId` from the session.
 
 ## Associations
 
 - `User hasMany Session` / `Session belongsTo User` (`userId`)
 - `User hasMany List` / `List belongsTo User` (`userId`)
+- `List hasMany Todo` / `Todo belongsTo List` (`listId`, on delete cascade)
+- `User hasMany Todo` / `Todo belongsTo User` (`userId`)
 
 ## Provenance
 
@@ -48,3 +63,4 @@ Ownership is fixed at create. Reads, renames, and deletes include `userId` from 
 |------|------------|
 | `users`, `sessions` | Feature 1 |
 | `lists` | Feature 1 read model; Feature 2 create, rename, delete |
+| `todos` | Feature 3 |

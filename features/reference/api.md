@@ -1,6 +1,6 @@
 # API Reference
 
-**Status:** current on this branch — Feature 1 auth and Feature 2 list CRUD.
+**Status:** current on this branch — Feature 1 auth, Feature 2 list CRUD, and Feature 3 todos.
 
 Base path: `/todo` (see `backend/server.js`).
 
@@ -17,7 +17,11 @@ Authenticated routes require `Authorization: Bearer <token>`.
 | `GET` | `/todo/lists` | Yes | Lists owned by `req.user.id`, ordered by name |
 | `POST` | `/todo/lists` | Yes | Create a list owned by the caller |
 | `PUT` | `/todo/lists/:listId` | Yes | Rename a list owned by the caller |
-| `DELETE` | `/todo/lists/:listId` | Yes | Delete a list owned by the caller |
+| `DELETE` | `/todo/lists/:listId` | Yes | Delete a list owned by the caller, and its todos |
+| `GET` | `/todo/lists/:listId/todos` | Yes | Todos in an owned list |
+| `POST` | `/todo/lists/:listId/todos` | Yes | Add a todo to an owned list |
+| `PUT` | `/todo/todos/:id` | Yes | Update an owned todo's title and/or completed flag |
+| `DELETE` | `/todo/todos/:id` | Yes | Delete an owned todo |
 
 ## Auth payload
 
@@ -61,7 +65,33 @@ List JSON:
 }
 ```
 
-Names are trimmed. Empty names return **400** `{ "message": "List name is required." }`. Names longer than 100 characters return **400** `{ "message": "List name must be 100 characters or fewer." }`. A non-numeric `:listId` returns **400** `{ "message": "Invalid list id." }`. A missing or unowned list returns **404** `{ "message": "List with id=<id> not found." }`.
+Names are trimmed. Empty names return **400** `{ "message": "List name is required." }`. Names longer than 100 characters return **400** `{ "message": "List name must be 100 characters or fewer." }`. A non-numeric `:listId` returns **400** `{ "message": "Invalid list id." }`. A missing or unowned list returns **404** `{ "message": "List with id=<id> not found." }`. Deleting a list also deletes its todos.
+
+## Todos
+
+`POST /todo/lists/:listId/todos` accepts `{ "title": "Buy milk" }`. Client `userId`, `listId`, and `completed` values are ignored. The todo is owned by the caller, attached to the route's list, and stored with `completed: false`. It returns **201**.
+
+`GET /todo/lists/:listId/todos` returns that list's todos for the caller, incomplete first, then by `createdAt` ascending, then `id`.
+
+`PUT /todo/todos/:id` accepts `{ "title": "Buy oat milk" }`, `{ "completed": true }`, or both. It returns **200**. `listId` and `userId` in the body are ignored.
+
+`DELETE /todo/todos/:id` returns **200** with the deleted todo.
+
+Todo JSON:
+
+```json
+{
+  "id": 10,
+  "listId": 1,
+  "title": "Buy milk",
+  "completed": false,
+  "userId": 42,
+  "createdAt": "2026-07-02T12:05:00.000Z",
+  "updatedAt": "2026-07-02T12:05:00.000Z"
+}
+```
+
+Titles are trimmed. An empty title returns **400** `{ "message": "Todo title is required." }`. A title longer than 255 characters returns **400** `{ "message": "Todo title must be 255 characters or fewer." }`. A non-numeric todo id returns **400** `{ "message": "Invalid todo id." }`. An unowned parent list returns **404** `{ "message": "List with id=<id> not found." }`. An unowned todo returns **404** `{ "message": "Todo with id=<id> not found." }`.
 
 ## Errors
 
@@ -69,9 +99,9 @@ Names are trimmed. Empty names return **400** `{ "message": "List name is requir
 
 | Status | When |
 |--------|------|
-| `400` | Missing or invalid registration/login fields, duplicate username or email, blank or overlong list name, non-numeric list id |
+| `400` | Missing or invalid registration/login fields, duplicate username or email, blank or overlong list name or todo title, non-numeric list or todo id |
 | `401` | Invalid credentials, or missing, unknown, expired, or revoked token |
-| `404` | List id is not owned by the caller |
+| `404` | List or todo is not owned by the caller |
 
 ## Provenance
 
@@ -80,3 +110,4 @@ Names are trimmed. Empty names return **400** `{ "message": "List name is requir
 | Register, login, logout, session payload | Feature 1 |
 | `GET /todo/lists` scoped read | Feature 1 |
 | List create, rename, delete | Feature 2 |
+| Todo create, read, update, delete | Feature 3 |

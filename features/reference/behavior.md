@@ -23,6 +23,12 @@
 | List names are trimmed. Blank: **"List name is required."** Longer than 100 characters: **"List name must be 100 characters or fewer."** | Create and rename API; dashboard name field | Feature 2 |
 | The home route is the lists dashboard: heading **My Lists**, **+ New List**, edit and delete icon actions, empty copy **"No lists yet. Create your first list."** | `Dashboard.vue` | Feature 2 |
 | `MenuBar` shows the signed-in user's name and **Sign out**, and is hidden on login and register. | `MenuBar.vue`; `App.vue` | Feature 2 |
+| Each list row has **View items for {name}**. **+ Add Item** exists only inside that list's items dialog. | `Dashboard.vue` | Feature 3 |
+| New todos are incomplete. Titles are trimmed. Blank: **"Todo title is required."** Longer than 255 characters: **"Todo title must be 255 characters or fewer."** | Todo API; add and edit item forms | Feature 3 |
+| Todo reads are scoped to the caller and parent list. Results are incomplete first, then `createdAt`, then `id`. | `todo.controller.findAll` | Feature 3 |
+| Create ignores client `userId`, `listId`, and `completed`. Another user's list or todo returns **404**. | `todo.controller`; `getAccessibleTodoOrNull` | Feature 3 |
+| Deleting a list deletes its todos. | List `hasMany` Todo `onDelete: CASCADE` | Feature 3 |
+| Completed todo titles are struck through. An empty items dialog says **"No todos in this list yet."** | `Dashboard.vue` | Feature 3 |
 
 ## Provenance
 
@@ -31,3 +37,4 @@
 | Auth, session, route guard | Feature 1 |
 | List read isolation | Feature 1 |
 | List create, rename, delete, dashboard, menu bar | Feature 2 |
+| Todos, items dialog, list delete cascade | Feature 3 |
