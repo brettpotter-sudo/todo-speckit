@@ -1,14 +1,29 @@
 # Behavior & Rules Reference
 
-**Living snapshot** of product rules currently in force on `dev`.
+**Living snapshot** of product rules currently enforced.
 
-Empty until Feature 1+ ships. See the OC CS Speckit repo’s `features/reference/behavior.md` for the intended shape (rule → enforcement → provenance).
+| Rule | Enforcement | Introduced |
+|------|-------------|------------|
+| Sign-in is username + password. Username is trimmed and stored/compared lowercase. | `auth.controller` login/register | Feature 1 |
+| Registration requires first name, last name, email, username, and password. | Register API and register form | Feature 1 |
+| Email must match `/^[^\s@]+@[^\s@]+\.[^\s@]+$/`. Empty email: **"Email is required."** Invalid format: **"Enter a valid email address."** | `emailRules` on the register form; same checks on the register API | Feature 1 |
+| Password minimum length is 8 characters. Message: **"Password must be at least 8 characters."** | Register API and register form | Feature 1 |
+| Confirm password must match. Message: **"Passwords do not match."** | Register form | Feature 1 |
+| Passwords are bcrypt hashes (`SALT_ROUNDS = 10`) and are never returned by the API. | `auth.controller`; User `defaultScope` | Feature 1 |
+| Duplicate username → `400` **"Username is already taken."** Duplicate email → `400` **"Email is already registered."** | Register API | Feature 1 |
+| Unknown username or wrong password → `401` **"Invalid username or password."** | Login API; login page `v-alert` | Feature 1 |
+| New users receive role `worker`. | User model default; register create | Feature 1 |
+| Sessions last 24 hours. Login reuses a non-expired, non-revoked session for that user. | Session row + JWT `expiresIn: 86400` | Feature 1 |
+| Protected routes require `Authorization: Bearer <token>` that matches a non-expired session. Otherwise `401` with an **Unauthorized** message. | `authenticate` | Feature 1 |
+| Logout clears the session token, removes `localStorage` key `user`, and sends the user to login. | Logout API; home **Sign out** | Feature 1 |
+| The client stores the login/register payload in `localStorage` key `user` and sends its token on later API calls. A `401` clears `user` and redirects to login. | `Utils.setStore`; axios interceptors | Feature 1 |
+| Guests can open login and register only. Any other route redirects to login. A signed-in user who opens login or register is sent home. | `router.beforeEach` | Feature 1 |
+| `GET /todo/lists` returns only rows with `userId = req.user.id`. | `list.controller.findAll` | Feature 1 |
+| Home shows **Welcome, {first name}** and a standalone **Sign out** button. No `MenuBar` yet. | `Home.vue` | Feature 1 |
 
-These files answer: *"What rules does the app enforce right now?"*  
-They do **not** authorize new scope — implement only from `features/feature-*.md`.
+## Provenance
 
-| File | Role |
-|------|------|
-| [api.md](./api.md) | Routes / payloads |
-| [data-model.md](./data-model.md) | Tables / columns |
-| **This file** | Ownership, sort, validation, UI rules |
+| Area | Introduced |
+|------|------------|
+| Auth, session, route guard, home placeholder | Feature 1 |
+| List read isolation | Feature 1 |
