@@ -51,3 +51,8 @@ export const requireSuperAdmin = (req, res, next) => {
 
   return res.status(403).send({ message: "Forbidden." });
 };
+
+export const getAccessibleListOrNull = async (req, listId) => {
+  const row = await db.list.findOne({ where: { id: listId, userId: req.user.id } });
+  return row ?? null;
+};

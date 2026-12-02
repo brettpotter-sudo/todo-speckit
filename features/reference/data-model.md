@@ -31,11 +31,11 @@
 | Field | Type | Rules |
 |-------|------|-------|
 | `id` | INTEGER PK | Auto-increment |
-| `name` | STRING(100) | Required |
-| `userId` | INTEGER FK | Required; references `users.id` |
+| `name` | STRING(100) | Required; trimmed; max 100 characters |
+| `userId` | INTEGER FK | Required; references `users.id`; set from the session on create and never changed |
 | `createdAt` / `updatedAt` | DATE | Sequelize timestamps |
 
-Read path only in Feature 1. Create, update, and delete arrive with Feature 2.
+Ownership is fixed at create. Reads, renames, and deletes include `userId` from the session.
 
 ## Associations
 
@@ -47,4 +47,4 @@ Read path only in Feature 1. Create, update, and delete arrive with Feature 2.
 | Area | Introduced |
 |------|------------|
 | `users`, `sessions` | Feature 1 |
-| `lists` (read model) | Feature 1 |
+| `lists` | Feature 1 read model; Feature 2 create, rename, delete |

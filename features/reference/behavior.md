@@ -15,15 +15,19 @@
 | New users receive role `worker`. | User model default; register create | Feature 1 |
 | Sessions last 24 hours. Login reuses a non-expired, non-revoked session for that user. | Session row + JWT `expiresIn: 86400` | Feature 1 |
 | Protected routes require `Authorization: Bearer <token>` that matches a non-expired session. Otherwise `401` with an **Unauthorized** message. | `authenticate` | Feature 1 |
-| Logout clears the session token, removes `localStorage` key `user`, and sends the user to login. | Logout API; home **Sign out** | Feature 1 |
+| Logout clears the session token, removes `localStorage` key `user`, and sends the user to login. | Logout API; `MenuBar` **Sign out** | Feature 1 |
 | The client stores the login/register payload in `localStorage` key `user` and sends its token on later API calls. A `401` clears `user` and redirects to login. | `Utils.setStore`; axios interceptors | Feature 1 |
 | Guests can open login and register only. Any other route redirects to login. A signed-in user who opens login or register is sent home. | `router.beforeEach` | Feature 1 |
-| `GET /todo/lists` returns only rows with `userId = req.user.id`. | `list.controller.findAll` | Feature 1 |
-| Home shows **Welcome, {first name}** and a standalone **Sign out** button. No `MenuBar` yet. | `Home.vue` | Feature 1 |
+| `GET /todo/lists` returns only rows with `userId = req.user.id`, ordered by name. | `list.controller.findAll` | Feature 1, Feature 2 |
+| List create ignores a client `userId` and stores `req.user.id`. Rename and delete use `getAccessibleListOrNull`. Another user's list returns **404** `List with id=<id> not found.` | `list.controller`; `authorization.js` | Feature 2 |
+| List names are trimmed. Blank: **"List name is required."** Longer than 100 characters: **"List name must be 100 characters or fewer."** | Create and rename API; dashboard name field | Feature 2 |
+| The home route is the lists dashboard: heading **My Lists**, **+ New List**, edit and delete icon actions, empty copy **"No lists yet. Create your first list."** | `Dashboard.vue` | Feature 2 |
+| `MenuBar` shows the signed-in user's name and **Sign out**, and is hidden on login and register. | `MenuBar.vue`; `App.vue` | Feature 2 |
 
 ## Provenance
 
 | Area | Introduced |
 |------|------------|
-| Auth, session, route guard, home placeholder | Feature 1 |
+| Auth, session, route guard | Feature 1 |
 | List read isolation | Feature 1 |
+| List create, rename, delete, dashboard, menu bar | Feature 2 |
